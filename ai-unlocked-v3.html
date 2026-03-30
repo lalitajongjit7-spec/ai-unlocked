@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Unlocked — Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080f;--s1:#0b0d18;--s2:#0e1020;--card:#111525;
+  --b0:rgba(120,160,255,.07);--b1:rgba(120,160,255,.14);--b2:rgba(120,160,255,.3);--b3:rgba(120,160,255,.55);
+  --acc:#6e9fff;--acc2:#9b6bff;--g:#12e8a4;--r:#ff6b6b;--y:#ffc657;
+  --t0:#f0f4ff;--t1:#9aaed4;--t2:#445170;--t3:#222d47;
+  --rad:12px;--rad2:8px;--rad3:6px;
+  --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t0);font-family:'Noto Sans Thai',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(110,159,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(110,159,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(7,8,15,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--b1)}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.logo-mark{width:28px;height:28px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-pills{display:flex;gap:2px;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:3px}
+.np{border:none;background:transparent;color:var(--t1);font-family:'Noto Sans Thai',sans-serif;font-size:12px;font-weight:500;padding:5px 13px;border-radius:7px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.np:hover{color:var(--t0)}
+.np.a{background:var(--card);color:var(--t0);border:1px solid var(--b1)}
+.nav-keys{display:flex;gap:6px}
+.key-pill{border:1px solid var(--b1);background:transparent;color:var(--t1);font-family:var(--mono);font-size:11px;padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px}
+.key-pill:hover{border-color:var(--b2);color:var(--t0)}
+.key-pill.set{border-color:rgba(18,232,164,.35);color:var(--g)}
+@media(max-width:580px){.nav-pills{display:none}}
+
+/* PAGES */
+.pg{display:none;min-height:calc(100vh - 56px);position:relative;z-index:1}
+.pg.a{display:block}
+
+/* ── HOME ── */
+.home-wrap{max-width:1000px;margin:0 auto;padding:60px 20px 80px}
+.home-kicker{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--acc);text-transform:uppercase;margin-bottom:20px}
+.home-h1{font-size:clamp(36px,6vw,62px);font-weight:900;line-height:1.05;letter-spacing:-1.5px;margin-bottom:16px}
+.home-h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.home-p{font-size:15px;color:var(--t1);line-height:1.75;max-width:520px;margin-bottom:48px}
+.tool-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tc{background:var(--card);border:1px solid var(--b1);border-radius:var(--rad);padding:26px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.tc:hover{border-color:var(--b2);transform:translateY(-3px)}
+.tc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--stripe);opacity:.7}
+.tc-fb{--stripe:linear-gradient(90deg,#1877f2,#42a5f5)}
+.tc-music{--stripe:linear-gradient(90deg,var(--acc2),#d946ef)}
+.tc-video{--stripe:linear-gradient(90deg,var(--g),var(--acc))}
+.tc-icon{font-size:28px;margin-bottom:14px}
+.tc h3{font-size:16px;font-weight:700;margin-bottom:7px}
+.tc p{font-size:13px;color:var(--t1);line-height:1.65;margin-bottom:16px}
+.tc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.tag{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.3px}
+.tg-b{background:rgba(110,159,255,.1);color:var(--acc);border:1px solid rgba(110,159,255,.2)}
+.tg-p{background:rgba(155,107,255,.1);color:var(--acc2);border:1px solid rgba(155,107,255,.2)}
+.tg-g{background:rgba(18,232,164,.08);color:var(--g);border:1px solid rgba(18,232,164,.18)}
+.tc-go{font-size:12px;color:var(--t2);display:flex;align-items:center;gap:4px;transition:color .18s}
+.tc:hover .tc-go{color:var(--acc)}
+
+/* ── TOOL ── */
+.tw{max-width:780px;margin:0 auto;padding:32px 20px 80px}
+.back{border:none;background:transparent;color:var(--t2);font-family:'Noto Sans Thai',sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;margin-bottom:20px;padding:0;transition:color .18s}
+.back:hover{color:var(--t0)}
+.tw-title{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.tw-sub{font-size:13px;color:var(--t1);margin-bottom:26px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:3px;margin-bottom:22px}
+.tab{flex:1;border:none;background:transparent;color:var(--t1);font-family:'Noto Sans Thai',sans-serif;font-size:13px;padding:7px 4px;border-radius:7px;cursor:pointer;transition:all .18s;text-align:center}
+.tab:hover{color:var(--t0)}
+.tab.a{background:var(--card);color:var(--t0);border:1px solid var(--b1)}
+
+/* FORM */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--t1);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+input[type=text],input[type=password],textarea,select{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad2);color:var(--t0);font-family:'Noto Sans Thai',sans-serif;font-size:14px;padding:10px 13px;outline:none;transition:border-color .18s;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--b3)}
+select option{background:var(--s1)}
+textarea{min-height:82px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:520px){.r2{grid-template-columns:1fr}.tool-cards{grid-template-columns:1fr}}
+
+/* MODEL SELECTOR */
+.model-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.model-chip{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad3);color:var(--t1);font-family:var(--mono);font-size:11px;padding:5px 11px;cursor:pointer;transition:all .18s}
+.model-chip:hover{border-color:var(--b2)}
+.model-chip.on{border-color:var(--b3);color:var(--acc);background:rgba(110,159,255,.08)}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad3);color:var(--t1);font-size:12px;padding:6px 12px;cursor:pointer;transition:all .18s}
+.chip:hover{border-color:var(--b2)}
+.chip.on{border-color:var(--b3);color:var(--t0);background:rgba(110,159,255,.1)}
+.chip.on-p{border-color:rgba(155,107,255,.5);color:var(--acc2);background:rgba(155,107,255,.08)}
+.chip.on-g{border-color:rgba(18,232,164,.4);color:var(--g);background:rgba(18,232,164,.07)}
+
+/* BTN */
+.btn{width:100%;padding:12px;border:none;border-radius:var(--rad2);font-family:'Noto Sans Thai',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;letter-spacing:.2px}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:none!important}
+.btn-b{background:linear-gradient(135deg,#1a4bcc,var(--acc));color:#fff}
+.btn-p{background:linear-gradient(135deg,#5a1fd1,var(--acc2));color:#fff}
+.btn-g{background:linear-gradient(135deg,#0a9b6a,var(--g));color:#000;font-weight:800}
+
+/* STATUS */
+.stat{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:var(--rad2);margin-top:12px;font-size:13px}
+.st-l{background:rgba(110,159,255,.07);border:1px solid rgba(110,159,255,.18);color:var(--acc)}
+.st-ok{background:rgba(18,232,164,.07);border:1px solid rgba(18,232,164,.18);color:var(--g)}
+.st-e{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.18);color:var(--r)}
+.spin{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .65s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* RESULT */
+.res{background:var(--card);border:1px solid var(--b1);border-radius:var(--rad);padding:20px;margin-top:18px;display:none;animation:fi .25s ease}
+.res.show{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.res-label{font-size:10px;font-weight:700;color:var(--t1);letter-spacing:1px;text-transform:uppercase}
+.res-acts{display:flex;gap:6px}
+.act{background:transparent;border:1px solid var(--b1);color:var(--t1);font-family:'Noto Sans Thai',sans-serif;font-size:11px;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.act:hover{border-color:var(--b2);color:var(--t0)}
+.act.primary{background:rgba(110,159,255,.1);border-color:rgba(110,159,255,.3);color:var(--acc)}
+.res-body{font-size:13px;line-height:1.85;color:var(--t0);white-space:pre-wrap;word-break:break-word}
+.divider{height:1px;background:var(--b1);margin:18px 0}
+
+/* POST CARD */
+.post-cards{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.post-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad2);overflow:hidden}
+.post-card-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--b0)}
+.post-num{font-size:10px;font-weight:700;color:var(--acc);font-family:var(--mono)}
+.post-body{padding:12px 14px;font-size:13px;line-height:1.75;color:var(--t0);white-space:pre-wrap;word-break:break-word}
+.post-foot{padding:8px 14px;border-top:1px solid var(--b0);display:flex;justify-content:flex-end;gap:6px}
+.copied-badge{font-size:10px;color:var(--g);display:none;align-items:center;gap:4px}
+.copied-badge.show{display:flex}
+
+/* SUNO BLOCK */
+.suno-block{background:var(--s2);border:1px solid rgba(155,107,255,.25);border-radius:var(--rad2);padding:16px;margin-top:14px}
+.suno-block-title{font-size:10px;font-weight:700;color:var(--acc2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.suno-prompt-text{font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--t0);background:var(--card);border:1px solid var(--b1);border-radius:var(--rad3);padding:11px;word-break:break-word}
+.open-suno{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#5a1fd1,var(--acc2));border:none;color:#fff;font-family:'Noto Sans Thai',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:var(--rad3);cursor:pointer;text-decoration:none;margin-top:10px;transition:opacity .18s}
+.open-suno:hover{opacity:.85}
+
+/* WAVE */
+.wave{display:flex;align-items:center;gap:2px;height:38px;margin:14px 0 4px}
+.wb{width:3px;border-radius:2px;animation:wv .85s ease-in-out infinite}
+@keyframes wv{0%,100%{height:4px;opacity:.25}50%{opacity:1}}
+
+/* STORYBOARD */
+.sb{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:13px}
+.sc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rad2);overflow:hidden;cursor:pointer;transition:border-color .18s}
+.sc:hover{border-color:var(--b2)}
+.sc-img{height:68px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--s1),var(--s2));position:relative}
+.sc-n{position:absolute;top:4px;left:5px;font-size:9px;font-family:var(--mono);color:var(--t2);background:rgba(0,0,0,.5);padding:1px 4px;border-radius:3px}
+.sc-txt{padding:6px 8px;font-size:10px;color:var(--t1);line-height:1.4}
+
+/* MODAL */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.mbg.show{display:flex}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:16px;padding:28px;width:min(440px,92vw)}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--t1);line-height:1.65;margin-bottom:18px}
+.modal-sub code{font-family:var(--mono);font-size:11px;background:var(--s2);padding:1px 6px;border-radius:4px;color:var(--acc)}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.mcl{flex:1;background:transparent;border:1px solid var(--b1);color:var(--t1);font-family:'Noto Sans Thai',sans-serif;font-size:13px;padding:9px;border-radius:var(--rad2);cursor:pointer;transition:all .18s}
+.mcl:hover{border-color:var(--b2);color:var(--t0)}
+.msv{flex:2;background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:600;padding:9px;border-radius:var(--rad2);cursor:pointer;transition:opacity .18s}
+.msv:hover{opacity:.88}
+.help-a{font-size:11px;color:var(--acc);display:inline-block;margin-top:5px;cursor:pointer}
+
+/* SETTINGS */
+.settings-wrap{max-width:680px;margin:0 auto;padding:32px 20px 80px}
+.sgroup{background:var(--card);border:1px solid var(--b1);border-radius:var(--rad);padding:22px;margin-bottom:16px}
+.sgroup h4{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--b0)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b0)}
+.srow:last-child{border:none;padding-bottom:0}
+.sinfo{font-size:13px;font-weight:500}
+.sinfo small{display:block;font-size:11px;color:var(--t1);font-weight:400;margin-top:2px}
+.sval{display:flex;align-items:center;gap:8px}
+.kbadge{font-family:var(--mono);font-size:10px;background:rgba(18,232,164,.08);border:1px solid rgba(18,232,164,.2);color:var(--g);padding:3px 8px;border-radius:4px}
+.knone{font-size:11px;color:var(--r)}
+.sedit{font-size:11px;color:var(--acc);cursor:pointer;text-decoration:underline}
+.info-box{margin-top:12px;padding:12px;background:rgba(255,198,87,.05);border:1px solid rgba(255,198,87,.18);border-radius:var(--rad2);font-size:12px;color:var(--y);line-height:1.7}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;z-index:300;background:var(--card);border:1px solid var(--b2);color:var(--t0);font-family:'Noto Sans Thai',sans-serif;font-size:13px;padding:10px 16px;border-radius:var(--rad2);transform:translateY(60px);opacity:0;transition:all .28s;max-width:280px;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+
+/* OPENROUTER BADGE */
+.or-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);background:rgba(18,232,164,.07);border:1px solid rgba(18,232,164,.18);color:var(--g);padding:2px 7px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-mark">⚡</div>AI Unlocked</div>
+  <div class="nav-pills">
+    <button class="np a" onclick="go('home')">หน้าหลัก</button>
+    <button class="np" onclick="go('fb')">📘 Facebook</button>
+    <button class="np" onclick="go('music')">🎵 เพลง</button>
+    <button class="np" onclick="go('video')">🎬 วิดีโอ</button>
+    <button class="np" onclick="go('settings')">⚙️</button>
+  </div>
+  <div class="nav-keys">
+    <button class="key-pill" id="kp-claude" onclick="openM('claude')">🔑 Claude</button>
+    <button class="key-pill" id="kp-or" onclick="openM('or')">🔑 OpenRouter</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="pg a" id="pg-home">
+<div class="home-wrap">
+  <div class="home-kicker">AI Content Studio</div>
+  <h1 class="home-h1">สร้างคอนเทนต์<br><em>อัตโนมัติ</em></h1>
+  <p class="home-p">Claude AI + OpenRouter รวมพลัง — เขียนโพสต์ FB, แต่งเพลง+Suno Prompt, ตัดต่อ Script วิดีโอ ครบในที่เดียว</p>
+  <div class="tool-cards">
+    <div class="tc tc-fb" onclick="go('fb')">
+      <div class="tc-icon">📘</div>
+      <h3>Facebook Content</h3>
+      <p>AI เขียนโพสต์พร้อม Hook, CTA, Hashtag — เลือก Tone และ Style ได้อิสระ Copy ไปวางได้เลย</p>
+      <div class="tc-tags"><span class="tag tg-b">Claude / OpenRouter</span><span class="tag tg-b">Copy & Paste</span></div>
+      <div class="tc-go">เริ่มใช้งาน <span>→</span></div>
+    </div>
+    <div class="tc tc-music" onclick="go('music')">
+      <div class="tc-icon">🎵</div>
+      <h3>สร้างเพลง + Suno</h3>
+      <p>AI เขียน Lyrics ภาษาไทยและสร้าง Suno Prompt สมบูรณ์แบบ — Copy ไปวางใน Suno.com ทำเพลงได้ทันที</p>
+      <div class="tc-tags"><span class="tag tg-p">Lyrics ไทย</span><span class="tag tg-p">Suno Prompt</span></div>
+      <div class="tc-go">เริ่มใช้งาน <span>→</span></div>
+    </div>
+    <div class="tc tc-video" onclick="go('video')">
+      <div class="tc-icon">🎬</div>
+      <h3>Script วิดีโอ AI</h3>
+      <p>Script ครบทุกฉาก + Image Prompt + Caption Overlay พร้อมนำไปทำใน CapCut หรือ Ideogram</p>
+      <div class="tc-tags"><span class="tag tg-g">Script + Storyboard</span><span class="tag tg-g">Image Prompts</span></div>
+      <div class="tc-go">เริ่มใช้งาน <span>→</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FACEBOOK -->
+<div class="pg" id="pg-fb">
+<div class="tw">
+  <button class="back" onclick="go('home')">← กลับ</button>
+  <div class="tw-title">📘 Facebook Content</div>
+  <div class="tw-sub">AI เขียนโพสต์พร้อมใช้ — Copy ไปวางใน Facebook ได้เลย</div>
+
+  <div class="tabs">
+    <button class="tab a" onclick="fbT('write',this)">✍️ เขียนโพสต์</button>
+    <button class="tab" onclick="fbT('cal',this)">📅 Content Calendar</button>
+  </div>
+
+  <!-- WRITE -->
+  <div id="fb-write">
+    <!-- Model select -->
+    <div class="fg"><label>AI Model</label>
+      <div class="model-row" id="fb-models">
+        <div class="model-chip on" data-v="claude">Claude Sonnet</div>
+        <div class="model-chip" data-v="gemini">Gemini 2.0 Flash</div>
+        <div class="model-chip" data-v="gpt4o">GPT-4o</div>
+        <div class="model-chip" data-v="llama">Llama 3.3 70B</div>
+      </div>
+    </div>
+    <div class="fg"><label>หัวข้อ / สินค้า / บริการ</label>
+      <input type="text" id="fb-topic" placeholder="เช่น: อาหารเสริมบำรุงสายตา, เคล็ดลับทำงานด้วย AI...">
+    </div>
+    <div class="r2">
+      <div class="fg"><label>รูปแบบโพสต์</label>
+        <select id="fb-type">
+          <option value="Engagement (ถามตอบกระตุ้น Comment)">Engagement</option>
+          <option value="Educational (ให้ความรู้ 3-5 ข้อ)">Educational</option>
+          <option value="Promotional (โปรโมชัน/ส่วนลด)">Promotional</option>
+          <option value="Storytelling (เล่าเรื่องดึงดูด)">Storytelling</option>
+          <option value="Viral Hook (กระตุ้นให้แชร์)">Viral Hook</option>
+        </select>
+      </div>
+      <div class="fg"><label>กลุ่มเป้าหมาย</label>
+        <select id="fb-aud">
+          <option value="ทั่วไป">ทั่วไป</option>
+          <option value="สุขภาพ/ฟิตเนส">สุขภาพ / ฟิตเนส</option>
+          <option value="ธุรกิจ/SME">ธุรกิจ / SME</option>
+          <option value="ความงาม">ความงาม</option>
+          <option value="คุณแม่/ครอบครัว">คุณแม่ / ครอบครัว</option>
+          <option value="วัยรุ่น/Gen Z">วัยรุ่น / Gen Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Tone</label>
+      <div class="chips" id="ch-tone">
+        <div class="chip on" data-v="เป็นกันเอง">😊 เป็นกันเอง</div>
+        <div class="chip" data-v="มืออาชีพ">💼 มืออาชีพ</div>
+        <div class="chip" data-v="ตลก/ขำขัน">😂 ตลก</div>
+        <div class="chip" data-v="Emotional/สร้างแรงบันดาลใจ">💗 Emotional</div>
+        <div class="chip" data-v="เร่งด่วน/FOMO">🔥 เร่งด่วน</div>
+      </div>
+    </div>
+    <div class="fg"><label>จำนวนโพสต์</label>
+      <div class="chips" id="ch-fbn">
+        <div class="chip on" data-v="1">1 โพสต์</div>
+        <div class="chip" data-v="3">3 โพสต์</div>
+        <div class="chip" data-v="5">5 โพสต์</div>
+        <div class="chip" data-v="7">7 โพสต์</div>
+      </div>
+    </div>
+    <button class="btn btn-b" id="fb-gen-btn" onclick="genFb()">✨ ให้ AI เขียนโพสต์</button>
+    <div id="fb-st"></div>
+    <div class="res" id="fb-res">
+      <div class="res-head"><span class="res-label">โพสต์ที่สร้าง</span><div class="res-acts"><button class="act primary" onclick="copyAll('fb-rc')">คัดลอกทั้งหมด</button></div></div>
+      <div id="fb-rc" class="post-cards"></div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="fb-cal" style="display:none">
+    <div class="fg"><label>AI Model</label>
+      <div class="model-row" id="cal-models">
+        <div class="model-chip on" data-v="claude">Claude Sonnet</div>
+        <div class="model-chip" data-v="gemini">Gemini 2.0 Flash</div>
+        <div class="model-chip" data-v="gpt4o">GPT-4o</div>
+      </div>
+    </div>
+    <div class="fg"><label>ธีมเพจ / ธุรกิจ</label>
+      <input type="text" id="cal-theme" placeholder="เช่น: เพจสุขภาพ, ร้านกาแฟ, สอน AI...">
+    </div>
+    <div class="r2">
+      <div class="fg"><label>ระยะเวลา</label>
+        <select id="cal-days"><option value="7">7 วัน</option><option value="14">14 วัน</option><option value="30">30 วัน</option></select>
+      </div>
+      <div class="fg"><label>โพสต์ต่อวัน</label>
+        <select id="cal-ppd"><option value="1">1 ครั้ง</option><option value="2">2 ครั้ง</option><option value="3">3 ครั้ง</option></select>
+      </div>
+    </div>
+    <button class="btn btn-b" id="cal-btn" onclick="genCal()">📅 สร้าง Content Calendar</button>
+    <div id="cal-st"></div>
+    <div class="res" id="cal-res">
+      <div class="res-head"><span class="res-label">Content Calendar</span><div class="res-acts"><button class="act primary" onclick="copyEl('cal-body')">คัดลอก</button></div></div>
+      <div class="res-body" id="cal-body"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MUSIC -->
+<div class="pg" id="pg-music">
+<div class="tw">
+  <button class="back" onclick="go('home')">← กลับ</button>
+  <div class="tw-title">🎵 สร้างเพลง + Suno Prompt</div>
+  <div class="tw-sub">AI เขียน Lyrics ภาษาไทย + Suno Prompt สมบูรณ์แบบ พร้อมไปทำเพลงใน Suno.com</div>
+
+  <div class="fg"><label>AI Model</label>
+    <div class="model-row" id="music-models">
+      <div class="model-chip on" data-v="claude">Claude Sonnet</div>
+      <div class="model-chip" data-v="gemini">Gemini 2.0 Flash</div>
+      <div class="model-chip" data-v="gpt4o">GPT-4o</div>
+    </div>
+  </div>
+  <div class="fg"><label>หัวข้อ / เรื่องราวของเพลง</label>
+    <input type="text" id="m-topic" placeholder="เช่น: ความรักที่ห่างไกล, แรงบันดาลใจสู้ชีวิต, ภูมิใจในบ้านเกิด...">
+  </div>
+  <div class="r2">
+    <div class="fg"><label>แนวเพลง</label>
+      <select id="m-genre">
+        <option value="Thai Pop">Pop ไทย</option>
+        <option value="R&B Soul Thai">R&B / Soul</option>
+        <option value="Thai Indie Lo-fi">Indie / Lo-fi</option>
+        <option value="Molam Luk Thung">หมอลำ / ลูกทุ่ง</option>
+        <option value="Thai Hip-hop">Hip-hop ไทย</option>
+        <option value="Thai Ballad emotional">Ballad</option>
+        <option value="EDM Thai Pop fusion">EDM / Dance</option>
+        <option value="Acoustic Folk Thai">Acoustic / Folk</option>
+      </select>
+    </div>
+    <div class="fg"><label>อารมณ์เพลง</label>
+      <select id="m-mood">
+        <option value="happy upbeat joyful">😊 สนุก / สดใส</option>
+        <option value="sad melancholic longing">😢 เศร้า / คิดถึง</option>
+        <option value="romantic tender loving">💕 โรแมนติก</option>
+        <option value="energetic hype empowering">🔥 Hype / มันส์</option>
+        <option value="chill relaxed peaceful">🌙 Chill / ผ่อนคลาย</option>
+        <option value="inspirational powerful motivating">⚡ Inspire / ลุกขึ้นสู้</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg"><label>โครงสร้างเพลง</label>
+    <div class="chips" id="ch-struct">
+      <div class="chip on-p" data-v="Verse + Chorus">Verse + Chorus</div>
+      <div class="chip" data-v="Verse + Pre-Chorus + Chorus">+ Pre-Chorus</div>
+      <div class="chip" data-v="Verse + Chorus + Bridge">+ Bridge</div>
+      <div class="chip" data-v="Full (Intro, Verse, Pre-Chorus, Chorus, Bridge, Outro)">Full</div>
+    </div>
+  </div>
+  <div class="fg"><label>ภาษา</label>
+    <div class="chips" id="ch-lang">
+      <div class="chip on-p" data-v="ภาษาไทย 100%">ภาษาไทย</div>
+      <div class="chip" data-v="ไทย-อังกฤษ Mixed">ไทย + อังกฤษ</div>
+      <div class="chip" data-v="English only">English</div>
+    </div>
+  </div>
+  <div class="fg"><label>รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+    <input type="text" id="m-extra" placeholder="เช่น: BPM 90, ไม่เกิน 3 นาที, ต้องการ hook ที่จำง่าย...">
+  </div>
+  <button class="btn btn-p" id="music-btn" onclick="genMusic()">🎵 สร้าง Lyrics + Suno Prompt</button>
+  <div id="music-st"></div>
+  <div class="res" id="music-res">
+    <div class="res-head"><span class="res-label">Lyrics & Prompt</span>
+      <div class="res-acts">
+        <button class="act primary" onclick="copyEl('music-body')">คัดลอก Lyrics</button>
+        <button class="act" onclick="copyEl('suno-txt')">คัดลอก Suno Prompt</button>
+      </div>
+    </div>
+    <div class="res-body" id="music-body"></div>
+    <div class="divider"></div>
+    <div class="suno-block">
+      <div class="suno-block-title">🎛️ Suno AI Prompt <span class="or-tag">ready to use</span></div>
+      <div class="suno-prompt-text" id="suno-txt">สร้าง Lyrics ก่อนแล้ว Prompt จะปรากฏที่นี่</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <button class="act primary" onclick="copyEl('suno-txt')">คัดลอก Prompt</button>
+        <a class="open-suno" href="https://suno.com/create" target="_blank">เปิด Suno.com →</a>
+      </div>
+    </div>
+    <div class="wave" id="wave"></div>
+  </div>
+</div>
+</div>
+
+<!-- VIDEO -->
+<div class="pg" id="pg-video">
+<div class="tw">
+  <button class="back" onclick="go('home')">← กลับ</button>
+  <div class="tw-title">🎬 Script วิดีโอ AI</div>
+  <div class="tw-sub">Script + Storyboard + Image Prompt ทุกฉาก พร้อมไปทำใน CapCut + Ideogram</div>
+
+  <div class="fg"><label>AI Model</label>
+    <div class="model-row" id="vid-models">
+      <div class="model-chip on" data-v="claude">Claude Sonnet</div>
+      <div class="model-chip" data-v="gemini">Gemini 2.0 Flash</div>
+      <div class="model-chip" data-v="gpt4o">GPT-4o</div>
+    </div>
+  </div>
+  <div class="fg"><label>หัวข้อวิดีโอ</label>
+    <input type="text" id="v-topic" placeholder="เช่น: 5 อาหารทำลายตับ, ผีไทยที่น่ากลัวที่สุด, วิธีรวยด้วย AI...">
+  </div>
+  <div class="r2">
+    <div class="fg"><label>ประเภทวิดีโอ</label>
+      <select id="v-type">
+        <option value="สุขภาพ/ไลฟ์สไตล์">สุขภาพ / ไลฟ์สไตล์</option>
+        <option value="เล่าเรื่อง/นิทาน">เล่าเรื่อง / นิทาน</option>
+        <option value="แรงบันดาลใจ">แรงบันดาลใจ</option>
+        <option value="สยองขวัญ/ลึกลับ">สยองขวัญ / ลึกลับ</option>
+        <option value="ให้ความรู้/Top List">Top List / ให้ความรู้</option>
+        <option value="ตลก/ฮา">ตลก / ฮา</option>
+        <option value="รีวิวสินค้า">รีวิวสินค้า</option>
+      </select>
+    </div>
+    <div class="fg"><label>ความยาว</label>
+      <select id="v-len">
+        <option value="30 วินาที">30 วิ (Reels)</option>
+        <option value="60 วินาที">60 วิ</option>
+        <option value="90 วินาที">90 วิ</option>
+        <option value="3 นาที">3 นาที</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg"><label>สไตล์ภาพ AI</label>
+    <div class="chips" id="ch-vstyle">
+      <div class="chip on-g" data-v="Pixar 3D cartoon, vibrant colors, high quality CGI render">🎨 Pixar 3D</div>
+      <div class="chip" data-v="cinematic photography, dramatic lighting, 8K, photorealistic">📷 Cinematic</div>
+      <div class="chip" data-v="anime art style, Studio Ghibli, detailed, colorful">🌸 Anime</div>
+      <div class="chip" data-v="dark atmospheric, horror mood, eerie lighting, dramatic shadows">🌑 Dark/Horror</div>
+      <div class="chip" data-v="digital illustration, storybook art, vivid colors">✏️ Illustration</div>
+    </div>
+  </div>
+  <div class="fg"><label>จำนวนฉาก</label>
+    <div class="chips" id="ch-vscene">
+      <div class="chip on-g" data-v="5">5 ฉาก</div>
+      <div class="chip" data-v="8">8 ฉาก</div>
+      <div class="chip" data-v="10">10 ฉาก</div>
+      <div class="chip" data-v="12">12 ฉาก</div>
+    </div>
+  </div>
+  <button class="btn btn-g" id="vid-btn" onclick="genVideo()">🎬 สร้าง Script + Storyboard</button>
+  <div id="vid-st"></div>
+  <div class="res" id="vid-res">
+    <div class="res-head"><span class="res-label">Script & Storyboard</span>
+      <div class="res-acts"><button class="act primary" onclick="copyEl('vid-body')">คัดลอกทั้งหมด</button></div>
+    </div>
+    <div class="res-body" id="vid-body"></div>
+    <div class="divider"></div>
+    <div style="font-size:10px;font-weight:700;color:var(--t1);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">🎞️ Storyboard</div>
+    <div class="sb" id="sb-grid"></div>
+  </div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="pg" id="pg-settings">
+<div class="settings-wrap">
+  <button class="back" onclick="go('home')">← กลับ</button>
+  <div class="tw-title">⚙️ ตั้งค่า API Keys</div>
+  <div class="tw-sub">จัดการ API Keys — เก็บใน Browser เท่านั้น ไม่ส่งไปที่อื่น</div>
+
+  <div class="sgroup">
+    <h4>🤖 Anthropic — Claude</h4>
+    <div class="srow">
+      <div class="sinfo">API Key<small>ใช้เรียก Claude Sonnet โดยตรง</small></div>
+      <div class="sval"><span id="d-claude"></span><span class="sedit" onclick="openM('claude')">แก้ไข</span></div>
+    </div>
+    <div class="info-box">💡 ดูได้ที่ <strong>console.anthropic.com</strong> → API Keys</div>
+  </div>
+
+  <div class="sgroup">
+    <h4>🔀 OpenRouter <span class="or-tag">Gemini · GPT-4o · Llama</span></h4>
+    <div class="srow">
+      <div class="sinfo">API Key<small>เข้าถึง Gemini 2.0 Flash, GPT-4o, Llama 3.3 70B ฯลฯ</small></div>
+      <div class="sval"><span id="d-or"></span><span class="sedit" onclick="openM('or')">แก้ไข</span></div>
+    </div>
+    <div class="info-box">💡 ดูได้ที่ <strong>openrouter.ai/keys</strong> — Free tier มีให้ใช้ฟรีบางโมเดล</div>
+  </div>
+
+  <div class="sgroup">
+    <h4>📘 Facebook</h4>
+    <div class="srow">
+      <div class="sinfo">การโพสต์<small>ใช้วิธี Copy &amp; Paste — ไม่ต้อง Token</small></div>
+      <span style="font-size:11px;background:rgba(18,232,164,.07);border:1px solid rgba(18,232,164,.18);color:var(--g);padding:3px 9px;border-radius:4px">Manual Copy</span>
+    </div>
+    <div class="srow">
+      <div class="sinfo">🎵 Suno AI<small>เขียน Prompt แล้ว Copy ไปวางใน Suno.com</small></div>
+      <span style="font-size:11px;background:rgba(255,198,87,.07);border:1px solid rgba(255,198,87,.18);color:var(--y);padding:3px 9px;border-radius:4px">Prompt Copy</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="mbg" id="m-claude">
+  <div class="modal">
+    <h3>🔑 Claude API Key</h3>
+    <p class="modal-sub">ดูได้ที่ <code>console.anthropic.com</code> → API Keys<br>เก็บใน Browser เท่านั้น ไม่ส่งออกไปที่ใด</p>
+    <div class="fg"><label>API Key</label>
+      <input type="password" id="inp-claude" placeholder="sk-ant-api03-...">
+      <a class="help-a" href="https://console.anthropic.com/api-keys" target="_blank">→ ไปขอ Key ที่ console.anthropic.com</a>
+    </div>
+    <div class="modal-btns">
+      <button class="mcl" onclick="closeM('claude')">ยกเลิก</button>
+      <button class="msv" onclick="saveK('claude')">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="m-or">
+  <div class="modal">
+    <h3>🔀 OpenRouter API Key</h3>
+    <p class="modal-sub">เข้าถึง Gemini, GPT-4o, Llama และอีกกว่า 200 โมเดล<br>ดูได้ที่ <code>openrouter.ai/keys</code></p>
+    <div class="fg"><label>API Key</label>
+      <input type="password" id="inp-or" placeholder="sk-or-v1-...">
+      <a class="help-a" href="https://openrouter.ai/keys" target="_blank">→ ไปขอ Key ที่ openrouter.ai</a>
+    </div>
+    <div class="modal-btns">
+      <button class="mcl" onclick="closeM('or')">ยกเลิก</button>
+      <button class="msv" onclick="saveK('or')">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── KEYS ──
+const K={claude:'',or:''};
+K.claude=localStorage.getItem('aiu3_claude')||'';
+K.or=localStorage.getItem('aiu3_or')||'';
+
+// OR model map
+const OR_MODELS={
+  gemini:'google/gemini-2.0-flash-001',
+  gpt4o:'openai/gpt-4o',
+  llama:'meta-llama/llama-3.3-70b-instruct',
+};
+
+// ── INIT ──
+initChips();
+updateDisplays();
+if(!K.claude&&!K.or) setTimeout(()=>toast('💡 กรุณาตั้งค่า API Key ก่อน'),900);
+
+function initChips(){
+  document.querySelectorAll('.chips,.model-row').forEach(g=>{
+    const chips=g.querySelectorAll('.chip,.model-chip');
+    const sample=g.querySelector('.on,.on-p,.on-g');
+    const cls=sample?[...sample.classList].find(c=>c.startsWith('on'))||'on':'on';
+    chips.forEach(c=>c.addEventListener('click',()=>{
+      chips.forEach(x=>{x.classList.remove('on','on-p','on-g');});
+      c.classList.add(cls==='on-p'?'on-p':cls==='on-g'?'on-g':'on');
+    }));
+  });
+}
+
+function chipVal(id){
+  const el=document.querySelector('#'+id+' .on, #'+id+' .on-p, #'+id+' .on-g');
+  return el?(el.dataset.v||el.textContent.trim()):'';
+}
+
+// ── NAV ──
+const PAGE_IDX={home:0,fb:1,music:2,video:3,settings:4};
+function go(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('a'));
+  document.querySelectorAll('.np').forEach(t=>t.classList.remove('a'));
+  document.getElementById('pg-'+id).classList.add('a');
+  document.querySelectorAll('.np')[PAGE_IDX[id]].classList.add('a');
+  window.scrollTo(0,0);
+}
+
+// ── FB TAB ──
+function fbT(t,el){
+  document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.remove('a'));
+  el.classList.add('a');
+  document.getElementById('fb-write').style.display=t==='write'?'':'none';
+  document.getElementById('fb-cal').style.display=t==='cal'?'':'none';
+}
+
+// ── MODAL ──
+function openM(t){
+  if(t==='claude') document.getElementById('inp-claude').value=K.claude;
+  if(t==='or') document.getElementById('inp-or').value=K.or;
+  document.getElementById('m-'+t).classList.add('show');
+}
+function closeM(t){document.getElementById('m-'+t).classList.remove('show');}
+function saveK(t){
+  if(t==='claude'){
+    const v=document.getElementById('inp-claude').value.trim();
+    if(!v){toast('กรุณาใส่ API Key');return;}
+    K.claude=v;localStorage.setItem('aiu3_claude',v);
+    closeM('claude');toast('✅ บันทึก Claude Key แล้ว');
+  }
+  if(t==='or'){
+    const v=document.getElementById('inp-or').value.trim();
+    if(!v){toast('กรุณาใส่ API Key');return;}
+    K.or=v;localStorage.setItem('aiu3_or',v);
+    closeM('or');toast('✅ บันทึก OpenRouter Key แล้ว');
+  }
+  updateDisplays();
+}
+function updateDisplays(){
+  const mk=k=>k?`<span class="kbadge">${k.slice(0,6)}...${k.slice(-3)}</span>`:`<span class="knone">ยังไม่ตั้งค่า</span>`;
+  ['claude','or'].forEach(t=>{
+    const el=document.getElementById('d-'+t);
+    if(el)el.innerHTML=mk(K[t]);
+    const kp=document.getElementById('kp-'+t);
+    if(kp){kp.classList.toggle('set',!!K[t]);}
+  });
+}
+document.querySelectorAll('.mbg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');}));
+
+// ── TOAST ──
+function toast(msg,dur=3000){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// ── COPY ──
+function copyEl(id){
+  const t=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(()=>toast('✅ คัดลอกแล้ว!'));
+}
+function copyAll(id){
+  const cards=document.querySelectorAll(`#${id} .post-body`);
+  const txt=[...cards].map((c,i)=>`โพสต์ที่ ${i+1}\n${c.textContent}`).join('\n\n════════\n\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('✅ คัดลอกทั้งหมดแล้ว!'));
+}
+
+// ── STATUS ──
+function setSt(id,type,msg){
+  const el=document.getElementById(id);
+  if(!msg){el.innerHTML='';return;}
+  const ic={loading:'<div class="spin"></div>',ok:'✅',err:'❌'};
+  const cls={loading:'st-l',ok:'st-ok',err:'st-e'};
+  el.innerHTML=`<div class="stat ${cls[type]||'st-l'}">${ic[type]||''} ${msg}</div>`;
+}
+
+// ── CALL AI ──
+async function callAI(prompt,modelKey,maxTok=3000){
+  if(modelKey==='claude'){
+    if(!K.claude){openM('claude');throw new Error('ยังไม่ได้ตั้งค่า Claude API Key');}
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':K.claude,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTok,messages:[{role:'user',content:prompt}]})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'Claude Error '+r.status);}
+    const d=await r.json();
+    return d.content[0].text;
+  }else{
+    if(!K.or){openM('or');throw new Error('ยังไม่ได้ตั้งค่า OpenRouter API Key');}
+    const model=OR_MODELS[modelKey]||OR_MODELS.gemini;
+    const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+K.or,
+        'HTTP-Referer':'https://ai-unlocked.local',
+        'X-Title':'AI Unlocked'
+      },
+      body:JSON.stringify({model,max_tokens:maxTok,messages:[{role:'user',content:prompt}]})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'OpenRouter Error '+r.status);}
+    const d=await r.json();
+    return d.choices[0].message.content;
+  }
+}
+
+// ── GEN FB ──
+async function genFb(){
+  const topic=document.getElementById('fb-topic').value.trim();
+  if(!topic){toast('กรุณาใส่หัวข้อ');return;}
+  const model=chipVal('fb-models');
+  const type=document.getElementById('fb-type').value;
+  const aud=document.getElementById('fb-aud').value;
+  const tone=chipVal('ch-tone');
+  const n=parseInt(chipVal('ch-fbn'))||1;
+  const btn=document.getElementById('fb-gen-btn');
+  btn.disabled=true;
+  setSt('fb-st','loading',`${modelLabel(model)} กำลังเขียน ${n} โพสต์...`);
+  document.getElementById('fb-res').classList.remove('show');
+  try{
+    const prompt=`คุณเป็น Social Media Copywriter เชี่ยวชาญ Facebook ภาษาไทย
+
+สร้างโพสต์ Facebook จำนวน ${n} โพสต์:
+- หัวข้อ/สินค้า: ${topic}
+- รูปแบบ: ${type}
+- กลุ่มเป้าหมาย: ${aud}
+- Tone: ${tone}
+
+แต่ละโพสต์ต้องมี:
+1. Hook ประโยคแรกดึงดูดใจ (ไม่เกิน 15 คำ ต้องให้คนหยุดอ่าน)
+2. เนื้อหาที่มีคุณค่า อ่านแล้วได้ประโยชน์หรือรู้สึกบางอย่าง
+3. CTA ชัดเจนท้ายโพสต์
+4. Hashtag 5-7 อัน
+5. Emoji ประกอบตลอด
+
+${n>1?`คั่นแต่ละโพสต์ด้วย "════════════════════"`:''}
+เขียนภาษาไทยเป็นธรรมชาติ ไม่ formal เกินไป`;
+    const result=await callAI(prompt,model,3500);
+    const posts=n>1?result.split('════════════════════').map(s=>s.trim()).filter(s=>s.length>30):[result.trim()];
+    const rc=document.getElementById('fb-rc');
+    rc.innerHTML=posts.map((p,i)=>`
+      <div class="post-card">
+        <div class="post-card-head">
+          <span class="post-num">โพสต์ที่ ${i+1}</span>
+          <div style="display:flex;align-items:center;gap:7px">
+            <span class="copied-badge" id="cb-${i}">✓ คัดลอกแล้ว</span>
+            <button class="act" onclick="copyPost(${i})">คัดลอก</button>
+          </div>
+        </div>
+        <div class="post-body" id="pb-${i}">${escHtml(p)}</div>
+      </div>`).join('');
+    document.getElementById('fb-res').classList.add('show');
+    setSt('fb-st','ok',`สร้างสำเร็จ ${posts.length} โพสต์! กด คัดลอก แล้วนำไปวางใน Facebook ได้เลย`);
+  }catch(e){setSt('fb-st','err',e.message);}
+  btn.disabled=false;
+}
+
+window.copyPost=function(i){
+  const t=document.getElementById('pb-'+i).textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const cb=document.getElementById('cb-'+i);
+    cb.classList.add('show');setTimeout(()=>cb.classList.remove('show'),2000);
+  });
+};
+
+// ── GEN CALENDAR ──
+async function genCal(){
+  const theme=document.getElementById('cal-theme').value.trim();
+  if(!theme){toast('กรุณาใส่ธีมเพจ');return;}
+  const model=chipVal('cal-models');
+  const days=document.getElementById('cal-days').value;
+  const ppd=document.getElementById('cal-ppd').value;
+  const btn=document.getElementById('cal-btn');
+  btn.disabled=true;
+  setSt('cal-st','loading',`${modelLabel(model)} กำลังวางแผน ${days} วัน...`);
+  document.getElementById('cal-res').classList.remove('show');
+  try{
+    const prompt=`สร้าง Content Calendar สำหรับ Facebook Page
+ธีม: ${theme}
+ระยะเวลา: ${days} วัน | โพสต์/วัน: ${ppd} ครั้ง
+
+จัดรูปแบบให้ชัดเจน แต่ละวันระบุ:
+📅 วันที่ N (วัน)
+⏰ เวลา: [เวลาที่เหมาะสม]
+📌 หัวข้อ: [หัวข้อโพสต์]
+📋 รูปแบบ: รูปภาพ/วิดีโอ/Reel/Story
+🎯 เป้าหมาย: Awareness/Engagement/Sales
+
+กระจาย Content Mix: 40% ให้ความรู้ · 30% Entertain · 20% โปรโมท · 10% Engage
+ใส่ Emoji แต่ละวัน ให้ดูน่าติดตาม`;
+    const result=await callAI(prompt,model,4000);
+    document.getElementById('cal-body').textContent=result;
+    document.getElementById('cal-res').classList.add('show');
+    setSt('cal-st','ok',`สร้างแผน ${days} วัน สำเร็จ!`);
+  }catch(e){setSt('cal-st','err',e.message);}
+  btn.disabled=false;
+}
+
+// ── GEN MUSIC ──
+async function genMusic(){
+  const topic=document.getElementById('m-topic').value.trim();
+  if(!topic){toast('กรุณาใส่หัวข้อเพลง');return;}
+  const model=chipVal('music-models');
+  const genre=document.getElementById('m-genre').value;
+  const mood=document.getElementById('m-mood').value;
+  const struct=chipVal('ch-struct');
+  const lang=chipVal('ch-lang');
+  const extra=document.getElementById('m-extra').value.trim();
+  const btn=document.getElementById('music-btn');
+  btn.disabled=true;
+  setSt('music-st','loading',`${modelLabel(model)} กำลังแต่งเพลง...`);
+  document.getElementById('music-res').classList.remove('show');
+  try{
+    const prompt=`คุณเป็น Songwriter มืออาชีพ เชี่ยวชาญเพลงไทยและสากล
+
+สร้างเพลงสำหรับ:
+- หัวข้อ/เรื่องราว: ${topic}
+- แนวเพลง: ${genre}
+- อารมณ์: ${mood}
+- โครงสร้าง: ${struct}
+- ภาษา: ${lang}
+${extra?`- เพิ่มเติม: ${extra}`:''}
+
+ให้มีครบดังนี้:
+
+━━━ SONG TITLE ━━━
+[ชื่อเพลง]
+
+━━━ LYRICS ━━━
+[เขียนเนื้อเพลงตามโครงสร้างที่กำหนด ระบุ [Verse 1] [Pre-Chorus] [Chorus] ฯลฯ]
+
+━━━ SUNO PROMPT ━━━
+[เขียน Prompt ภาษาอังกฤษสำหรับ Suno AI]
+Style tags: [genre, mood, instruments, tempo, era, vocal type]
+Negative tags: [สิ่งที่ไม่ต้องการ]
+
+━━━ PRODUCTION NOTES ━━━
+BPM: | Key: | Instruments: | Duration:`;
+    const result=await callAI(prompt,model,3000);
+    document.getElementById('music-body').textContent=result;
+
+    // extract suno prompt
+    const m=result.match(/SUNO PROMPT[\s\S]*?\n([\s\S]*?)(?:━━━|$)/);
+    const sunoTxt=m?m[1].trim():`${genre}, ${mood} mood, Thai vocals, professional production, ${struct}, radio quality`;
+    document.getElementById('suno-txt').textContent=sunoTxt;
+
+    document.getElementById('music-res').classList.add('show');
+    buildWave();
+    setSt('music-st','ok','สร้าง Lyrics + Suno Prompt สำเร็จ! คัดลอก Prompt ไปวางใน Suno.com');
+  }catch(e){setSt('music-st','err',e.message);}
+  btn.disabled=false;
+}
+
+function buildWave(){
+  const w=document.getElementById('wave');w.innerHTML='';
+  const pal=['#9b6bff','#6e9fff','#f472b6','#12e8a4'];
+  for(let i=0;i<52;i++){
+    const b=document.createElement('div');
+    b.className='wb';
+    b.style.cssText=`background:${pal[i%4]};height:${5+Math.random()*28}px;animation-delay:${(i*.038).toFixed(2)}s`;
+    w.appendChild(b);
+  }
+}
+
+// ── GEN VIDEO ──
+const EMOJIS=['🌅','🏙️','🎭','🌊','🔥','🌙','⚡','🎪','🦋','🏔️','🌺','🎯','💫','🌌','🧩','🔮'];
+async function genVideo(){
+  const topic=document.getElementById('v-topic').value.trim();
+  if(!topic){toast('กรุณาใส่หัวข้อวิดีโอ');return;}
+  const model=chipVal('vid-models');
+  const type=document.getElementById('v-type').value;
+  const len=document.getElementById('v-len').value;
+  const style=chipVal('ch-vstyle');
+  const n=parseInt(chipVal('ch-vscene'))||5;
+  const secPerScene=Math.round((parseInt(len)||60)/n);
+  const btn=document.getElementById('vid-btn');
+  btn.disabled=true;
+  setSt('vid-st','loading',`${modelLabel(model)} กำลังเขียน Script ${n} ฉาก...`);
+  document.getElementById('vid-res').classList.remove('show');
+  try{
+    const prompt=`คุณเป็น Video Director + Scriptwriter สำหรับ Social Media ไทย
+
+สร้าง Script + Storyboard สมบูรณ์:
+- หัวข้อ: ${topic}
+- ประเภท: ${type}
+- ความยาว: ${len}
+- สไตล์ภาพ: ${style}
+- จำนวนฉาก: ${n} ฉาก (~${secPerScene} วิ/ฉาก)
+
+Format ทุกฉาก:
+
+🎬 TITLE: [ชื่อวิดีโอที่ viral และ click-worthy]
+🪝 HOOK (3 วิแรก): [ประโยคเปิดที่หยุดนิ้วได้ทันที]
+
+${'─'.repeat(40)}
+${Array.from({length:n},(_,i)=>`ฉากที่ ${i+1} [${i*secPerScene}-${(i+1)*secPerScene} วิ]
+📝 Narration: [บท TTS ภาษาไทย 1-2 ประโยค]
+🎨 Image Prompt: [Prompt ภาษาอังกฤษ, ${style}, detailed, high quality]
+📱 Text Overlay: [ข้อความบนจอ ≤8 คำ ตัวหนา]
+🎵 Music Mood: [อารมณ์เพลงพื้นหลัง]`).join('\n\n'+'─'.repeat(40)+'\n')}
+${'─'.repeat(40)}
+📣 CTA: [ท้ายวิดีโอ — กระตุ้น follow/like/comment]
+🏷️ Hashtags: [10 อัน]`;
+    const result=await callAI(prompt,model,4000);
+    document.getElementById('vid-body').textContent=result;
+    document.getElementById('vid-res').classList.add('show');
+    buildStoryboard(n,result);
+    setSt('vid-st','ok',`สร้าง ${n} ฉาก สำเร็จ! คัดลอก Image Prompt ไปทำรูปใน Ideogram.ai`);
+  }catch(e){setSt('vid-st','err',e.message);}
+  btn.disabled=false;
+}
+
+function buildStoryboard(n,script){
+  const g=document.getElementById('sb-grid');g.innerHTML='';
+  const lines=script.split('\n');
+  for(let i=0;i<n;i++){
+    const narLine=lines.find(l=>l.includes(`ฉากที่ ${i+1}`)&&!l.includes('─'))||'';
+    const idx=lines.indexOf(narLine);
+    const narText=idx>=0?(lines[idx+1]||'').replace(/.*Narration.*?:/,'').replace('📝','').trim().slice(0,50):'';
+    const c=document.createElement('div');c.className='sc';
+    c.innerHTML=`<div class="sc-img"><span class="sc-n">ฉาก ${i+1}</span><span>${EMOJIS[i%EMOJIS.length]}</span></div><div class="sc-txt">${narText||`ฉากที่ ${i+1}`}</div>`;
+    g.appendChild(c);
+  }
+}
+
+// ── HELPERS ──
+function modelLabel(v){
+  const map={claude:'Claude',gemini:'Gemini 2.0',gpt4o:'GPT-4o',llama:'Llama 3.3'};
+  return map[v]||v;
+}
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
